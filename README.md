@@ -1,22 +1,31 @@
 # Conflict Inspector
 
 Minecraft 1.20.1 · Forge · Java 17  
-Mod ID: `conflictinspector` · Source release: 0.1.0
+Mod ID: `conflictinspector` · Source release: 0.2.0
 
-Conflict Inspector is a passive diagnostic prototype. It records observable gameplay/entity events and performs read-only metadata inspection of mod JARs. It is designed not to repair, disable, replace, or modify other mods.
+Conflict Inspector is a passive diagnostic tool. It observes gameplay/entity events and performs read-only metadata inspection of mod JARs. It does not repair, disable, replace, or change other mods or entity behavior.
+
+## 0.2.0 improvements
+
+- Resolve player UUIDs using the authenticated GameProfile UUID when an entity UUID is the all-zero sentinel; raw and resolved values plus provenance are retained.
+- Separate command diagnostics from player activity records.
+- Coalesce repeated command and target-change observations into counts over a short time window to reduce log volume without losing frequency.
+- Bound the event writer queue and aggregation buffer; report dropped records in the audit summary.
+- Capture stack-frame evidence and probable ModLauncher caller metadata for target changes. Candidate attribution is evidence for investigation, not proof that a mod caused the behavior.
+- Preserve observational-only behavior.
 
 ## Source
 
-The complete Gradle project for version 0.1.0 is available in [ConflictInspector-0.1.0-source.tar.gz](./ConflictInspector-0.1.0-source.tar.gz). Extract the archive to inspect the Java sources, Forge metadata, Gradle build files, and detailed README.
+The complete Gradle project for version 0.2.0 is available in [ConflictInspector-0.2.0-source.tar.gz](./ConflictInspector-0.2.0-source.tar.gz). The archive contains source code, not an installable mod JAR.
 
 ## Build
 
-GitHub Actions extracts the source archive, builds with Java 17/Gradle, and publishes the resulting JAR as a workflow artifact when the build succeeds.
+GitHub Actions builds with Java 17/Gradle, checks that `pack.mcmeta` is present in the output JAR, and publishes the JAR as a workflow artifact when the build succeeds.
 
-## Important status
+## Validation status
 
-The source project has not yet been fully compiled or tested in Minecraft. The CI build is the next verification step. Do not install the source archive as a mod; only use a JAR produced by a successful build, and test it on a backup copy of the modpack/world first.
+The CI pipeline for the previous 0.1.0 project succeeded. Version 0.2.0 must pass its own CI build before its JAR is considered ready. No in-game validation has been performed yet. Test on a backup copy of the modpack/world first.
 
 ## Scope and limitations
 
-This release records only information exposed through Forge events and the instrumented vanilla Mob#setTarget path. Custom NPC frameworks may require dedicated adapters. Static JAR metadata and duplicate class candidates are diagnostic clues, not proof of a runtime conflict.
+The mod observes events exposed through Forge and an instrumented vanilla `Mob#setTarget` path. Custom NPC frameworks may require dedicated adapters. Stack traces may not identify every caller, especially when mods dispatch behavior asynchronously or through indirect event systems. Static JAR metadata, duplicate class candidates, and candidate caller frames are diagnostic clues, not proof of a runtime conflict.
