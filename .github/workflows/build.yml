@@ -25,6 +25,13 @@ jobs:
           gradle-version: '8.8'
       - name: Extract source project
         run: tar -xzf ConflictInspector-0.1.0-source.tar.gz
+      - name: Upload extracted source for diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConflictInspector-source-inspection
+          path: ConflictInspector/
+          if-no-files-found: error
+          retention-days: 3
       - name: Add Minecraft 1.20.1 pack metadata
         run: |
           mkdir -p ConflictInspector/src/main/resources
