@@ -1,31 +1,24 @@
 # Conflict Inspector
 
-Minecraft 1.20.1 · Forge · Java 17  
-Mod ID: `conflictinspector` · Source release: 0.2.0
+**Minecraft 1.20.1 · Forge 47.x · Java 17**  
+**Mod ID:** `conflictinspector`
 
-Conflict Inspector is a passive diagnostic tool. It observes gameplay/entity events and performs read-only metadata inspection of mod JARs. It does not repair, disable, replace, or change other mods or entity behavior.
+Conflict Inspector is a passive diagnostic mod. Its 0.3.0 development branch expands generic coverage across Forge mods without requiring a per-mod compatibility list.
 
-## 0.2.0 improvements
+## Compatibility improvements in 0.3.0
+- Enumerates all mods Forge reports as loaded.
+- Audits top-level mod JARs and bounded nested JARs.
+- Reads common mod metadata, declared dependencies, manifests, and Mixin configuration files.
+- Reports duplicate class entries as candidates, not confirmed conflicts.
+- Observes custom event classes posted through Forge's shared EventBus and coalesces repeated observations.
+- Retains gameplay, player, entity, and target-change diagnostics.
 
-- Resolve player UUIDs using the authenticated GameProfile UUID when an entity UUID is the all-zero sentinel; raw and resolved values plus provenance are retained.
-- Separate command diagnostics from player activity records.
-- Coalesce repeated command and target-change observations into counts over a short time window to reduce log volume without losing frequency.
-- Bound the event writer queue and aggregation buffer; report dropped records in the audit summary.
-- Capture stack-frame evidence and probable ModLauncher caller metadata for target changes. Candidate attribution is evidence for investigation, not proof that a mod caused the behavior.
-- Preserve observational-only behavior.
+## Important scope
+“Universal” here means **mod-agnostic within the supported Forge 1.20.1 runtime** for the shared APIs and archive structures described above. It is not a guarantee for every mod, loader, Minecraft version, private event bus, custom callback system, asynchronous operation, direct bytecode modification, or internal state that Forge does not expose. Some systems may still need dedicated adapters.
 
-## Source
+The mod is observational only. It does not repair, disable, replace, or change other mods or entity behavior. Duplicate classes and candidate stack frames are investigation leads, not proof of causation.
 
-The complete Gradle project for version 0.2.0 is available in [ConflictInspector-0.2.0-source.tar.gz](./ConflictInspector-0.2.0-source.tar.gz). The archive contains source code, not an installable mod JAR.
+## Build and validation
+GitHub Actions applies the 0.3.0 source patch to the 0.2.0 source project, builds with Java 17 and Gradle 8.8, and checks that `pack.mcmeta` is included in the JAR. The generated JAR and patched source are published as workflow artifacts after a successful build.
 
-## Build
-
-GitHub Actions builds with Java 17/Gradle, checks that `pack.mcmeta` is present in the output JAR, and publishes the JAR as a workflow artifact when the build succeeds.
-
-## Validation status
-
-The CI pipeline for the previous 0.1.0 project succeeded. Version 0.2.0 must pass its own CI build before its JAR is considered ready. No in-game validation has been performed yet. Test on a backup copy of the modpack/world first.
-
-## Scope and limitations
-
-The mod observes events exposed through Forge and an instrumented vanilla `Mob#setTarget` path. Custom NPC frameworks may require dedicated adapters. Stack traces may not identify every caller, especially when mods dispatch behavior asynchronously or through indirect event systems. Static JAR metadata, duplicate class candidates, and candidate caller frames are diagnostic clues, not proof of a runtime conflict.
+No in-game validation on a large modpack has been completed yet. Treat this as a development build and test it first on a backup instance/world.
