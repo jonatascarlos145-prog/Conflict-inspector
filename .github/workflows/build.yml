@@ -23,24 +23,46 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
-      - name: Extract source project
-        run: tar -xzf ConflictInspector-0.1.0-source.tar.gz
+      - name: Extract base source project
+        run: tar -xzf ConflictInspector-0.2.0-source.tar.gz
+      - name: Locate extracted Gradle project
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT_DIR="$(find . -type f -name build.gradle -not -path '*/build/*' -printf '%h\n' | head -n 1)"
+          test -n "$PROJECT_DIR"
+          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Building project at $PROJECT_DIR"
+      - name: Apply universal Forge compatibility patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 --decode ConflictInspector-0.3.0.patch.gz.b64 | gzip -dc > /tmp/conflict-inspector-0.3.0.patch
+          patch --batch --forward -p2 -d "${{ steps.project.outputs.dir }}" < /tmp/conflict-inspector-0.3.0.patch
       - name: Add Minecraft 1.20.1 pack metadata
         run: |
-          mkdir -p ConflictInspector/src/main/resources
-          install -m 644 build-resources/pack.mcmeta ConflictInspector/src/main/resources/pack.mcmeta
+          mkdir -p "${{ steps.project.outputs.dir }}/src/main/resources"
+          install -m 644 build-resources/pack.mcmeta "${{ steps.project.outputs.dir }}/src/main/resources/pack.mcmeta"
+      - name: Upload patched source for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConflictInspector-0.3.0-source-inspection
+          path: ${{ steps.project.outputs.dir }}/
+          if-no-files-found: error
+          retention-days: 3
       - name: Build mod
-        run: gradle --no-daemon -p ConflictInspector clean build
+        run: gradle --no-daemon -p "${{ steps.project.outputs.dir }}" clean build
       - name: Verify pack.mcmeta is inside the JAR
         run: |
           set -euo pipefail
-          JAR="$(find ConflictInspector/build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          JAR="$(find "${{ steps.project.outputs.dir }}/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
           test -n "$JAR"
           jar tf "$JAR" | grep -Fx 'pack.mcmeta'
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ConflictInspector-Forge-1.20.1
-          path: ConflictInspector/build/libs/*.jar
+          name: ConflictInspector-Forge-1.20.1-0.3.0
+          path: ${{ steps.project.outputs.dir }}/build/libs/*.jar
           if-no-files-found: error
           retention-days: 14

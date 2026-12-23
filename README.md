@@ -1,22 +1,24 @@
 # Conflict Inspector
 
-Minecraft 1.20.1 · Forge · Java 17  
-Mod ID: `conflictinspector` · Source release: 0.1.0
+**Minecraft 1.20.1 · Forge 47.x · Java 17**  
+**Mod ID:** `conflictinspector`
 
-Conflict Inspector is a passive diagnostic prototype. It records observable gameplay/entity events and performs read-only metadata inspection of mod JARs. It is designed not to repair, disable, replace, or modify other mods.
+Conflict Inspector is a passive diagnostic mod. Its 0.3.0 development branch expands generic coverage across Forge mods without requiring a per-mod compatibility list.
 
-## Source
+## Compatibility improvements in 0.3.0
+- Enumerates all mods Forge reports as loaded.
+- Audits top-level mod JARs and bounded nested JARs.
+- Reads common mod metadata, declared dependencies, manifests, and Mixin configuration files.
+- Reports duplicate class entries as candidates, not confirmed conflicts.
+- Observes custom event classes posted through Forge's shared EventBus and coalesces repeated observations.
+- Retains gameplay, player, entity, and target-change diagnostics.
 
-The complete Gradle project for version 0.1.0 is available in [ConflictInspector-0.1.0-source.tar.gz](./ConflictInspector-0.1.0-source.tar.gz). Extract the archive to inspect the Java sources, Forge metadata, Gradle build files, and detailed README.
+## Important scope
+“Universal” here means **mod-agnostic within the supported Forge 1.20.1 runtime** for the shared APIs and archive structures described above. It is not a guarantee for every mod, loader, Minecraft version, private event bus, custom callback system, asynchronous operation, direct bytecode modification, or internal state that Forge does not expose. Some systems may still need dedicated adapters.
 
-## Build
+The mod is observational only. It does not repair, disable, replace, or change other mods or entity behavior. Duplicate classes and candidate stack frames are investigation leads, not proof of causation.
 
-GitHub Actions extracts the source archive, builds with Java 17/Gradle, and publishes the resulting JAR as a workflow artifact when the build succeeds.
+## Build and validation
+GitHub Actions applies the 0.3.0 source patch to the 0.2.0 source project, builds with Java 17 and Gradle 8.8, and checks that `pack.mcmeta` is included in the JAR. The generated JAR and patched source are published as workflow artifacts after a successful build.
 
-## Important status
-
-The source project has not yet been fully compiled or tested in Minecraft. The CI build is the next verification step. Do not install the source archive as a mod; only use a JAR produced by a successful build, and test it on a backup copy of the modpack/world first.
-
-## Scope and limitations
-
-This release records only information exposed through Forge events and the instrumented vanilla Mob#setTarget path. Custom NPC frameworks may require dedicated adapters. Static JAR metadata and duplicate class candidates are diagnostic clues, not proof of a runtime conflict.
+No in-game validation on a large modpack has been completed yet. Treat this as a development build and test it first on a backup instance/world.
