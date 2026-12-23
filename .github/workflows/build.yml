@@ -25,8 +25,18 @@ jobs:
           gradle-version: '8.8'
       - name: Extract source project
         run: tar -xzf ConflictInspector-0.1.0-source.tar.gz
+      - name: Add Minecraft 1.20.1 pack metadata
+        run: |
+          mkdir -p ConflictInspector/src/main/resources
+          install -m 644 build-resources/pack.mcmeta ConflictInspector/src/main/resources/pack.mcmeta
       - name: Build mod
         run: gradle --no-daemon -p ConflictInspector clean build
+      - name: Verify pack.mcmeta is inside the JAR
+        run: |
+          set -euo pipefail
+          JAR="$(find ConflictInspector/build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$JAR"
+          jar tf "$JAR" | grep -Fx 'pack.mcmeta'
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
