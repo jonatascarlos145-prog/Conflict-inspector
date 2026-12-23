@@ -7,15 +7,15 @@ Conflict Inspector is a passive diagnostic prototype. It records observable game
 
 ## Source
 
-The complete Gradle project for version 0.1.0 is stored in [ConflictInspector-0.1.0-source.zip](./ConflictInspector-0.1.0-source.zip). Extract it to inspect the Java sources, Forge metadata, Gradle build files, and detailed README.
+The complete Gradle project for version 0.1.0 is available in [ConflictInspector-0.1.0-source.tar.gz](./ConflictInspector-0.1.0-source.tar.gz). Extract the archive to inspect the Java sources, Forge metadata, Gradle build files, and detailed README.
 
 ## Build
 
-GitHub Actions is configured to extract the source archive, build with Java 17/Gradle, and publish the resulting JAR as a workflow artifact when the build succeeds.
+GitHub Actions extracts the source archive, builds with Java 17/Gradle, and publishes the resulting JAR as a workflow artifact when the build succeeds.
 
 ## Important status
 
-The source project has not yet been fully compiled or tested in Minecraft. The CI build is the next verification step. Do not install the source ZIP as a mod; only use a JAR produced by a successful build, and test it on a backup copy of the modpack/world first.
+The source project has not yet been fully compiled or tested in Minecraft. The CI build is the next verification step. Do not install the source archive as a mod; only use a JAR produced by a successful build, and test it on a backup copy of the modpack/world first.
 
 ## Scope and limitations
 
